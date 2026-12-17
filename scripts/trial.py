@@ -21,6 +21,7 @@ from client_online import (
     reset,
     rpc,
     samples,
+    work,
 )
 from telemetry import Meters
 
@@ -28,15 +29,22 @@ from telemetry import Meters
 STAGES = {
     0: ("request", "cpu", None, False),
     1: ("step", "cpu", None, False),
+    2: ("step", "cpu", "nccl", False),
 }
 
 
 def ids_at(entries, ids):
     table = {k: v for entry in entries for k, v in entry["table"].items()}
     assert set(table) == set(ids)
-    assert all(
-        row["committed"] == cut and row["pending"] == 0 for row in table.values()
-    )
+    result = []
+    for rid in ids:
+        item = table[rid]
+        assert item["committed"] == cut and item["pending"] == 0
+        groups = item["groups"]
+        row = [b[-4] for b in groups[:3]] + groups[3][:3] + groups[4]
+        assert len(row) == 7 and min(row) > 0
+        result.append(row)
+    return result
 
 
 async def safe(cp):
@@ -110,7 +118,7 @@ async def run(s, data, events, meters, source, stage, prompts):
         await reset(s, source)
     else:
         rows = await events.wait(source, "src", "cut")
-        ids_at(rows, ids)
+        src = ids_at(rows, ids)
         assert not any(t.done() for t in old)
     mark("drain")
     data["safety"] = await safe(source)
@@ -132,8 +140,15 @@ async def run(s, data, events, meters, source, stage, prompts):
         prefix=cut if move else 0,
         stop=cut if replay else 0,
     )
-    await events.wait(target, "dst", "admit")
+    received = await events.wait(target, "dst", "admit")
     mark("admitted")
+    if move:
+        dst = ids_at(received, ids)
+        dump(work / "movement.json", dict(source=source, old=src, new=dst))
+        data["cache"] = await rpc(8, "online_move", mode=move)
+    if os.environ.get("CHECK_BYTES") and move == "nccl":
+        data["bytes"] = await rpc(8, "online_verify")
+        assert all(t["errors"] == 0 for t in data["bytes"])
     mark("cache", True)
     if not drain:
         data["retired"] = await retire(s, source, old, ids)

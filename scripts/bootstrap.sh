@@ -32,7 +32,7 @@ compile_kernel() {
         "scripts/$1.cu" --cudart=shared -lcuda -o "$WORK/$2.so"
 }
 compile_kernel native native
-
+compile_kernel move move
 "$py" scripts/start.py p4
 "$py" scripts/ctrl.py 4 wait
 
@@ -53,5 +53,6 @@ assert sizes.count(min(sizes)) >= 7
 ctrl.rpc(8, "online_ws", size=min(sizes))
 assert all(r["ready"] for r in ctrl.rpc(8, "online_pool"))
 PY
-
-"$py" scripts/trial.py bench 8 0
+"$py" scripts/ctrl.py 8 online_open online_initialize
+"$py" scripts/ctrl.py 4 online_open
+"$py" scripts/trial.py bench 8 2
