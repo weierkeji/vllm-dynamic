@@ -33,6 +33,7 @@ compile_kernel() {
 }
 compile_kernel native native
 compile_kernel move move
+compile_kernel split_read read
 bash scripts/change-kda.sh
 "$py" scripts/start.py p4
 "$py" scripts/ctrl.py 4 wait
@@ -57,4 +58,4 @@ PY
 "$py" scripts/ctrl.py 8 online_open online_initialize
 "$py" scripts/ctrl.py 4 online_open
 "$py" scripts/ctrl.py 8 online_plan
-"$py" scripts/trial.py bench 8 7
+"$py" scripts/trial.py bench 8 8

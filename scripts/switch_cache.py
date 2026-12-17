@@ -207,4 +207,6 @@ def handle(w, cp, r, op, **kw):
             w, req["old"], req["new"], kw["mode"]
         )
         return result
-    raise ValueError(op)
+    import split_cache
+
+    return split_cache.handle(w, cp, r, op, **kw)
