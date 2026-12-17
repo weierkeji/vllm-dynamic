@@ -25,3 +25,11 @@ for reverse in (False, True):
         assert all(counts[k] == 16 for k in KINDS[:3])
         assert counts["tail"] == (16 if reverse else 8)
 print("PASS", name, "both directions")
+
+if name == "mixed":
+    from mixed_layout import head_rank
+
+    for slot in (0, 1):
+        os.environ["SLOT"] = str(slot)
+        for i, physical in enumerate(groups[slot]):
+            assert physical % 4 == i and head_rank(4, i) == physical // 2

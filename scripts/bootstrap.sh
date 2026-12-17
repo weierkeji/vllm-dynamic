@@ -19,7 +19,7 @@ export NCCL_DEBUG=WARN NVSHMEM_DEBUG=WARN GLM_FLASH_TRANSFER=1 GLM_WEIGHTS_MODE=
 export VLLM_HOST_IP=127.0.0.1 VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 export PYTHONPATH="$PWD/scripts:$WORK/release"
-export CACHE_CUT_TOKENS=27648 CAP=8 AX_GROUPS=even
+export CACHE_CUT_TOKENS=27648 CAP=8 AX_GROUPS=mixed
 unset HANDOFF CANCEL_STEP PREPARE_REQUESTS AUDIT_STEPS ONE_WAY
 py="$PWD/.venv/bin/python"
 test -x "$py"
@@ -33,9 +33,10 @@ compile_kernel() {
 }
 compile_kernel native native
 compile_kernel move move
+bash scripts/change-kda.sh
 "$py" scripts/start.py p4
 "$py" scripts/ctrl.py 4 wait
-
+"$py" scripts/ctrl.py 4 online_permute
 "$py" scripts/client_online.py 4 smoke4
 "$py" scripts/client_online.py 4 ref4
 "$py" scripts/ctrl.py 4 snapshot shadow metadata park
@@ -56,4 +57,4 @@ PY
 "$py" scripts/ctrl.py 8 online_open online_initialize
 "$py" scripts/ctrl.py 4 online_open
 "$py" scripts/ctrl.py 8 online_plan
-"$py" scripts/trial.py bench 8 6
+"$py" scripts/trial.py bench 8 7
