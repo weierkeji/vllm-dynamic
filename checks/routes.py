@@ -33,3 +33,12 @@ if name == "mixed":
         os.environ["SLOT"] = str(slot)
         for i, physical in enumerate(groups[slot]):
             assert physical % 4 == i and head_rank(4, i) == physical // 2
+
+for reverse in (False, True):
+    case = Case("view", reverse, 16, 16)
+    for i in range(16):
+        for kind, part, src, dst, r, s in case.fragments(i):
+            if src.rank == dst.rank:
+                assert src == dst
+            else:
+                assert dst.slot == 32 + i
