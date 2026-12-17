@@ -24,7 +24,7 @@ from client_online import (
     samples,
     work,
 )
-from handoff import MODES, marker, transfer_ids
+from handoff import LEASES, MODES, marker, transfer_ids
 from prompt_store import PromptStore
 from telemetry import Meters
 
@@ -87,12 +87,20 @@ async def retire(s, cp, tasks, ids, data, events):
     data["retired"] = old
     if data["handoff"]:
         await events.wait(cp, "src", "detached")
-    await reset(s, cp)
+    if data["handoff"] not in LEASES:
+        await reset(s, cp)
     times["end"] = clock()
 
 
 async def release_source(s, cp, ids, data):
     keys = ids[: len(ports[cp])]
+    if data["handoff"] in LEASES:
+        for key in keys:
+            marker(key, "closed").touch(exist_ok=False)
+        await reset(s, cp)
+        data["returned"] = [
+            json.loads(marker(key, "returned").read_bytes()) for key in keys
+        ]
     data["source_ready"] = clock()
     data["destroyed"] = {}
     for key in keys:
@@ -256,6 +264,9 @@ async def run(s, data, events, meters, source, stage, prompts, buffers):
     mark("first")
     await events.wait(target, "dst", "step")
     mark("step")
+    if handoff in LEASES and os.environ.get("CHECK_BYTES"):
+        data["early_reset"] = await all_ports(s, source, "reset_prefix_cache")
+        assert not any(row["success"] for row in data["early_reset"])
     if replay:
         await events.wait(target, "dst", "caught_up")
         mark("caught_up", True)
