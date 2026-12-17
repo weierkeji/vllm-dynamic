@@ -56,4 +56,4 @@ PY
 "$py" scripts/ctrl.py 8 online_open online_initialize
 "$py" scripts/ctrl.py 4 online_open
 "$py" scripts/ctrl.py 8 online_plan
-"$py" scripts/trial.py bench 8 10
+"$py" scripts/trial.py bench 8 3
