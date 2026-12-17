@@ -55,4 +55,5 @@ assert all(r["ready"] for r in ctrl.rpc(8, "online_pool"))
 PY
 "$py" scripts/ctrl.py 8 online_open online_initialize
 "$py" scripts/ctrl.py 4 online_open
-"$py" scripts/trial.py bench 8 2
+"$py" scripts/ctrl.py 8 online_plan
+"$py" scripts/trial.py bench 8 10
