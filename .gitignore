@@ -1,0 +1,10 @@
+.venv
+__pycache__/
+*.so
+*.log
+*.json
+*.jsonl
+*.partial
+*.pt
+*.safetensors
+.ruff_cache/

@@ -1,0 +1,6 @@
+vllm-dynamic
+
+This distribution contains adapted experiment code from the vLLM project.
+Copyright contributors to the vLLM project.
+The scripts have been modified to isolate individual measurements and to
+remove cluster-specific setup and private workload dependencies.
