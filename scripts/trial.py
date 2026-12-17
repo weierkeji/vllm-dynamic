@@ -30,6 +30,7 @@ STAGES = {
     0: ("request", "cpu", None, False),
     1: ("step", "cpu", None, False),
     2: ("step", "cpu", "nccl", False),
+    10: ("step", "serial", "nccl", False),
 }
 
 
@@ -51,6 +52,15 @@ async def safe(cp):
     rows = await rpc(cp, "fence")
     assert all(r["tx"] == r["rx"] == 0 for r in rows)
     return rows
+
+
+async def change(target, method):
+    if method == "cpu":
+        return await rpc(target, "cpu")
+    report = await rpc(8, "online_" + method + str(target))
+    if target == 4:
+        report += await rpc(4, "fix")
+    return report
 
 
 async def retire(s, cp, tasks, ids):
@@ -126,7 +136,7 @@ async def run(s, data, events, meters, source, stage, prompts):
     if source == 8:
         data["binding"] = await rpc(4, "online_bind", mode=method)
     mark("bound")
-    data["weight_ops"] = await rpc(target, "cpu")
+    data["weight_ops"] = await change(target, method)
     if source == 4:
         data["detach"] = await rpc(4, "unbind")
     mark("weights", True)
