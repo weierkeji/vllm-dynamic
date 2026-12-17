@@ -58,4 +58,4 @@ PY
 "$py" scripts/ctrl.py 8 online_open online_initialize
 "$py" scripts/ctrl.py 4 online_open
 "$py" scripts/ctrl.py 8 online_plan
-HANDOFF=shared "$py" scripts/trial.py bench 8 9
+HANDOFF=sync_lease "$py" scripts/trial.py bench 8 9
