@@ -42,6 +42,7 @@ def start(cp, port, rep=0):
             ),
         ),
     ]
+    cc[0]["kv_connector_module_path"] = "cache_ipc"
     args = [
         sys.executable,
         "-m",
